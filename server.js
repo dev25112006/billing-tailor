@@ -41,5 +41,5 @@ app.post('/api/receipts/:number/payments',auth,(req,res)=>{const amount=Number(r
 app.get('/api/settings',auth,(req,res)=>res.json(db.prepare('SELECT seller_name AS sellerName,vat_no AS vatNo,city,currency FROM studio WHERE user_id=?').get(req.user.id)||{}));
 app.put('/api/settings',auth,(req,res)=>{const d=req.body||{};db.prepare('UPDATE studio SET seller_name=?,vat_no=?,city=?,currency=? WHERE user_id=?').run(String(d.sellerName||''),String(d.vatNo||''),String(d.city||'Dubai'),String(d.currency||'AED'),req.user.id);res.json({ok:true})});
 app.get('/api/health',(req,res)=>res.json({ok:true}));
-if(process.env.NODE_ENV==='production'){const here=path.dirname(fileURLToPath(import.meta.url));app.use(express.static(path.join(here,'dist')));app.get('*',(req,res)=>res.sendFile(path.join(here,'dist','index.html')))}
+if(process.env.NODE_ENV==='production'){const here=path.dirname(fileURLToPath(import.meta.url));app.use(express.static(path.join(here,'dist')));app.use((req,res)=>{if(req.path.startsWith('/api/'))return res.status(404).json({error:'Not found'});res.sendFile(path.join(here,'dist','index.html'))})}
 const port=Number(process.env.PORT||3001);app.listen(port,'0.0.0.0',()=>console.log(`Tailer API listening on http://localhost:${port}`));
