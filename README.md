@@ -60,3 +60,8 @@ Add a persistent disk mounted at `/var/data`, then set these environment variabl
 | `DEMO_PASSWORD` | `DemoTailor2026!` |
 
 Render supplies `PORT` automatically. The demo account and three sample invoices are seeded at startup and isolated from owner accounts. Sign in using the demo credentials above. The app also offers owner account setup; demo data and customer information are not shared between accounts. Use a paid Render web service for its persistent disk; without the disk, SQLite data can be lost on restart or deploy.
+
+
+### Temporary Render demo mode
+
+To run a quick demo without a persistent disk, remove the `DB_FILE` environment variable in Render. The app then uses an SQLite file in its app directory. If an inaccessible `DB_FILE` path remains configured, startup falls back to the app-local file and logs a warning. This filesystem is ephemeral: accounts and invoices can disappear on restart or deploy. Keep `DEMO_EMAIL` and `DEMO_PASSWORD` set to create the demo login and sample invoices.

@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const databaseFile = process.env.DB_FILE || 'tailer.sqlite';
-if(databaseFile!==':memory:')fs.mkdirSync(path.dirname(path.resolve(databaseFile)),{recursive:true});
+let databaseFile = process.env.DB_FILE || 'tailer.sqlite';
+if(databaseFile!==':memory:'){try{fs.mkdirSync(path.dirname(path.resolve(databaseFile)),{recursive:true})}catch(error){const requested=databaseFile;databaseFile=path.join(path.dirname(fileURLToPath(import.meta.url)),'tailer.sqlite');console.warn(`[storage] Cannot access DB_FILE ${requested} (${error.code}); using temporary app-local SQLite at ${databaseFile}. Data can be lost on restart or deploy.`)}}
 const db = new Database(databaseFile);
 db.pragma('journal_mode = WAL');
 db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, is_demo INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
