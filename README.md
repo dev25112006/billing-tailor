@@ -40,3 +40,23 @@ Each account's records are scoped by its user ID. Passwords are stored as bcrypt
 ## Tax and QR status
 
 The QR code currently carries the five-field Base64 TLV structure documented for ZATCA phase-one simplified invoices. This is not a tax authority integration or certification. The app targets an AED/Dubai workspace; confirm the applicable UAE invoicing rules and connect to the relevant UAE tax systems before using it as a compliant tax invoicing product. ZATCA/FATOORA is Saudi Arabia's authority/platform and phase-two requirements include integration and additional controls.
+
+
+## Render deployment settings
+
+Create a **Node Web Service** connected to this repository. Use:
+
+- Build command: `npm ci && npm run build`
+- Start command: `npm start`
+- Health check path: `/api/health`
+
+Add a persistent disk mounted at `/var/data`, then set these environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `JWT_SECRET` | A private random secret, for example generated with `openssl rand -hex 32` |
+| `DB_FILE` | `/var/data/tailer.sqlite` |
+| `DEMO_EMAIL` | `demo@nooratelier.ae` |
+| `DEMO_PASSWORD` | `DemoTailor2026!` |
+
+Render supplies `PORT` automatically. The demo account and three sample invoices are seeded at startup and isolated from owner accounts. Sign in using the demo credentials above. The app also offers owner account setup; demo data and customer information are not shared between accounts. Use a paid Render web service for its persistent disk; without the disk, SQLite data can be lost on restart or deploy.
