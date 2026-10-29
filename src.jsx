@@ -499,6 +499,7 @@ function App(){
         </div>
       </div>
     </aside>
+    {menu&&<div className="side-scrim" onClick={()=>MenuS(false)} aria-hidden="true"/>}
 
     {/* ---------------- Main ---------------- */}
     <main className="main">
