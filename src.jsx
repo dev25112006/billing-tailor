@@ -137,7 +137,14 @@ function App(){
   const [form,F]=useState(()=>emptyForm());
   const [errors,Errors]=useState({});
   const [formBusy,FormBusy]=useState(false);
-  const [menu,MenuS]=useState(false);
+  const [menu,MenuS]=useState(()=>!window.matchMedia('(max-width:960px)').matches);
+  const [narrow,Narrow]=useState(()=>window.matchMedia('(max-width:960px)').matches);
+  useEffect(()=>{
+    const mq=window.matchMedia('(max-width:960px)');
+    const on=e=>Narrow(e.matches);
+    mq.addEventListener('change',on);
+    return()=>mq.removeEventListener('change',on);
+  },[]);
   const [toast,T]=useState('');
   const [selected,S]=useState(null);
   const [docOpen,DocOpen]=useState(false);
@@ -464,7 +471,7 @@ function App(){
   const Err=({k})=>errors[k]?<em className="field-error">{errors[k]}</em>:null;
   const cls=k=>errors[k]?' invalid':'';
 
-  return <div className={ar?'app arabic':'app'} dir={ar?'rtl':'ltr'}>
+  return <div className={(ar?'app arabic':'app')+(menu?' nav-open':' nav-closed')} dir={ar?'rtl':'ltr'}>
 
     {/* ---------------- Sidebar ---------------- */}
     <aside className={'sidebar '+(menu?'show':'')}>
@@ -480,12 +487,12 @@ function App(){
       </div>
       <small className="nav-caption">{t('WORKSPACE','مساحة العمل')}</small>
       {[[ 'Overview',LayoutDashboard],['Receipts & invoices',ReceiptText],['Customers',Users]].map(([a,I])=>
-        <button key={a} className={'nav-item '+(page===a?'active':'')} onClick={()=>{P(a);MenuS(false);SelectedCustomer(null)}}>
+        <button key={a} className={'nav-item '+(page===a?'active':'')} onClick={()=>{P(a);MenuS(!narrow);SelectedCustomer(null)}}>
           <I size={18}/><span>{t(a,a==='Overview'?'نظرة عامة':a==='Receipts & invoices'?'الإيصالات والفواتير':'العملاء')}</span>
           {a==='Receipts & invoices'&&<i>{orders.length}</i>}
         </button>)}
       <small className="nav-caption second">{t('MANAGE','الإدارة')}</small>
-      <button className={'nav-item '+(page==='Settings'?'active':'')} onClick={()=>{P('Settings');MenuS(false)}}><Settings size={18}/><span>{t('Settings','الإعدادات')}</span></button>
+      <button className={'nav-item '+(page==='Settings'?'active':'')} onClick={()=>{P('Settings');MenuS(!narrow)}}><Settings size={18}/><span>{t('Settings','الإعدادات')}</span></button>
       <div className="sidebar-bottom">
         <div className="upgrade">
           <div className="spark"><Sparkles size={15}/></div>
@@ -1123,7 +1130,7 @@ function PaperDocument({inv,tab,settings,qr,money,ar,paper}){
       {isInvoice?<>
         {qr?<div className="paper-qr">
             <img src={qr} alt="Invoice QR"/>
-            <div><b>{t('INVOICE QR — ZATCA','رمز الفاتورة — ZATCA')}</b><span>INVOICE QR · Base64 TLV</span><small>Seller · VAT no. · Timestamp · Total · VAT</small></div>
+            <div><b>{t('INVOICE QR','رمز الفاتورة')}</b></div>
           </div>
           :<div className="qr-placeholder"><b>QR</b><span>{t('Appears after finalization','يظهر بعد اعتماد الفاتورة')}<br/><small>{t('Finalize to stamp the QR code','اعتمد الفاتورة لختم رمز QR')}</small></span></div>}
         <p className="paper-legal">{t('Simplified tax invoice issued electronically. The QR code carries the five fields (seller name, VAT number, ISO-8601 timestamp, invoice total and VAT total) in Base64 TLV format per ZATCA phase-one guidance — this is not an official certification by the tax authority.',
